@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121719">
+  <title>Last Beam · A lighthouse mystery</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #101719;
+      --paper: #f7e6bc;
+      --gold: #fac979;
+      --serif: Georgia, 'Liberation Serif', serif;
+      --sans: 'Liberation Sans', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: #080d10; color: var(--paper); font: 24px var(--sans); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #fff0ab; outline-offset: 4px; }
+    button:disabled { cursor: default; }
+    [hidden] { display: none !important; }
+    #stage { position: absolute; width: 1280px; height: 800px; left: 50%; top: 50%; overflow: hidden; background: var(--ink); transform-origin: center; }
+    #watch {
+      position: relative; z-index: 2; height: 94px; padding: 0 30px;
+      background: linear-gradient(170deg, #1e292a, #111b20 78%);
+      border-bottom: 2px solid #967e56;
+    }
+    .readout { height: 72px; display: grid; align-items: center; grid-template-columns: 237px 137px 248px 178px 210px 1fr; }
+    h1 { margin: 0; align-self: center; font: 900 47px/.9 var(--serif); letter-spacing: -.055em; color: #ffdc94; text-shadow: 0 2px #090e10; white-space: nowrap; width: max-content; transform: scaleX(.86); transform-origin: left center; }
+    #clock { font: 700 41px/1 var(--serif); font-variant-numeric: tabular-nums; color: #fcf0d2; }
+    #clock.dawn { color: #ffc679; }
+    #clock small { display: inline-block; font: 700 13px var(--sans); margin-left: 5px; letter-spacing: .13em; }
+    .gauge { width: 215px; padding-top: 2px; }
+    .gauge strong { display: flex; justify-content: space-between; font-size: 27px; }
+    .gauge-track { height: 10px; border: 1px solid #927454; margin-top: 5px; padding: 2px; background: #342b29; }
+    #lamp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #bd653b, #ffd78b); transition: width .18s ease-out; }
+    .count { white-space: nowrap; color: #eeebdb; font-size: 26px; font-weight: 700; letter-spacing: -.035em; }
+    .count b { font-family: var(--serif); color: #ffcf81; font-size: 30px; margin-left: 4px; }
+    #recall-count b { color: #a5f5e7; }
+    #subtitle { margin: 0; color: #d3c4a4; font-size: 15px; letter-spacing: .025em; line-height: 16px; }
+    .shot .readout { height: 93px; }
+    .shot #subtitle { display: none; }
+    #scene { position: relative; height: 500px; isolation: isolate; overflow: hidden; background: #121e23; }
+    #room-art { position: absolute; inset: 0; display: block; }
+    #scene-name { position: absolute; top: 22px; left: 34px; margin: 0; color: var(--accent); font: 700 39px/1 var(--serif); text-shadow: 0 2px 8px #080b0e; }
+    #scene-name::after { content: ''; display: block; width: 64px; height: 2px; margin-top: 9px; background: currentColor; }
+    #rooms { position: absolute; right: 25px; top: 20px; display: flex; gap: 7px; }
+    #rooms button, #tools button, .dilemma button, #restart {
+      border: 1px solid #9a8867; background: #161d20; color: #f4e6c6; border-radius: 2px;
+    }
+    #rooms button { padding: 7px 13px; font-size: 18px; }
+    #rooms [aria-current] { color: #191a18; background: #f4d490; }
+    #hotspots { position: absolute; inset: 0; pointer-events: none; }
+    .hotspot {
+      position: absolute; pointer-events: auto; display: flex; align-items: center; gap: 9px;
+      height: 44px; padding: 0 12px 0 9px; border: 1px solid color-mix(in srgb, var(--accent), #172024 32%);
+      border-radius: 2px; background: #10181b; color: #fff2d2; box-shadow: 0 3px 0 #060d10b0;
+      font-size: 25px; font-weight: 700; white-space: nowrap;
+    }
+    .hotspot::before { content: ''; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--accent); }
+    .hotspot.active, .hotspot:hover { background: var(--accent); color: #181a17; border-color: #fff0cb; }
+    .hotspot.active::before, .hotspot:hover::before { border-color: currentColor; background: currentColor; }
+    .hotspot:disabled { opacity: 1; }
+    .result .hotspot { height: 42px; font-size: 24px; padding-right: 8px; }
+    #cursor-pill, #clue-pill {
+      position: absolute; left: 50%; bottom: 15px; transform: translateX(-50%); z-index: 2; white-space: nowrap;
+      color: #fbeac9; background: #11191e; border: 1px solid #ccb072; box-shadow: 0 3px 0 #0b1119;
+      padding: 8px 15px; font-size: 24px; font-weight: 700; line-height: 28px;
+    }
+    #cursor-pill::before { content: '↳'; margin-right: 9px; color: #ffc974; }
+    #clue-pill { display: flex; background: #a8f0df; color: #102b2d; border-color: #d1ffee; }
+    #clue-pill span + span { margin-left: 15px; padding-left: 15px; border-left: 1px solid #39706b; }
+    #tools { position: absolute; bottom: 15px; right: 25px; display: flex; gap: 6px; }
+    #tools button { padding: 7px 12px; font-size: 16px; }
+    #mara-tube { position: absolute; right: 27px; top: 79px; border: 1px solid #6db4af; padding: 6px 10px; color: #bef9ea; background: #122125; font-size: 18px; }
+    #clue-book, #verdict {
+      position: absolute; z-index: 3; top: 16px; right: 22px; width: 568px; bottom: 16px;
+      color: #402b1d; background: #efd5a2;
+      background-image: repeating-linear-gradient(99deg, #54271708 0 1px, transparent 1px 4px), linear-gradient(155deg, #f8e9c2, #d9ab73);
+      border: 1px solid #674530; outline: 1px solid #f8daa1; outline-offset: -6px;
+      box-shadow: 0 9px 28px #1f12139c; padding: 20px 26px;
+    }
+    #clue-book { left: 293px; right: auto; width: 695px; }
+    #clue-book h2, #verdict h2 { margin: 0; font: 700 36px/1 var(--serif); }
+    #clue-book ol { padding-left: 31px; margin: 12px 0 0; font-size: 17px; }
+    #clue-book li { padding: 5px 0; border-top: 1px solid #6d453047; }
+    #clue-book b { font-size: 22px; display: block; }
+    #clue-book button { position: absolute; top: 18px; right: 22px; background: transparent; color: #4d3023; border: 1px solid currentColor; padding: 5px 9px; font-size: 17px; }
+    #verdict h2 { text-transform: uppercase; letter-spacing: -.035em; }
+    #ending { margin: 11px 0 12px; font: 700 28px/1.08 var(--serif); color: #8c351e; text-transform: uppercase; }
+    .tally { margin: 0; }
+    .tally div { display: flex; justify-content: space-between; align-items: center; height: 45px; border-top: 1px solid #73523c68; }
+    .tally dt { font-size: 24px; font-weight: 700; text-transform: uppercase; }
+    .tally dd { margin: 0; font: 700 28px var(--serif); }
+    .tally small { font: 700 18px var(--sans); margin-right: 6px; color: #693820; }
+    #restart { margin-top: 12px; padding: 7px 13px; font-size: 19px; }
+    #story-band {
+      height: 206px; position: relative; border-top: 2px solid #a28b62;
+      background: repeating-linear-gradient(149deg, #cfa57507 0 1px, transparent 1px 5px), linear-gradient(160deg, #302e27, #121c20 80%);
+    }
+    #speech { height: 105px; padding: 11px 33px 9px; }
+    #speech-meta { display: flex; gap: 14px; align-items: center; height: 37px; }
+    #speaker { color: #ffe0a1; font-weight: 800; font-size: 27px; text-transform: uppercase; }
+    #memory-pill, .choice-recall { color: #132e2d; background: #a8e8d7; padding: 3px 11px; font-weight: 800; font-size: 24px; text-transform: uppercase; }
+    #speech-line { margin: 4px 0 0; color: #fff1ce; font: 700 33px/1.1 var(--serif); }
+    #inventory { height: 100px; border-top: 1px solid #ad8d587d; display: flex; gap: 11px; padding: 12px 31px; align-items: stretch; }
+    #inventory-name { align-self: center; width: 133px; flex-shrink: 0; font-size: 23px; font-weight: 800; text-transform: uppercase; color: #f4cc88; letter-spacing: -.06em; }
+    #items { display: flex; gap: 9px; flex: 1; min-width: 0; }
+    .item {
+      min-width: 0; flex: 0 1 174px; display: flex; align-items: center; gap: 7px;
+      position: relative; padding: 4px 6px; border: 1px solid #a28a61; border-radius: 2px;
+      box-shadow: inset 0 -4px 0 #090d0e8f; background: #141c1d; text-align: left;
+    }
+    .shot .item { flex-basis: 253px; padding-left: 10px; gap: 10px; }
+    .item[aria-pressed='true'] { background: #3a3024; border: 2px solid #ffd486; }
+    .item canvas { width: 53px; height: 55px; flex-shrink: 0; }
+    .item span { color: #fcdfad; font-weight: 700; font-size: 24px; line-height: .98; }
+    #items:has(> .item:nth-child(5)) .item { flex: 1 1 0; gap: 7px; padding: 4px 7px; }
+    #items:has(> .item:nth-child(5)) .item span { font-size: 22px; line-height: 1.05; }
+    .item kbd { position: absolute; right: 4px; top: 2px; color: #c5b18b; font: 12px var(--sans); }
+    .empty-bag { align-self: center; font-size: 23px; }
+    .dilemma { position: absolute; z-index: 4; inset: 0; display: grid; align-content: center; gap: 13px; padding: 22px 34px; background: linear-gradient(155deg, #30291f, #151d20 80%); }
+    .dilemma h2 { font: 700 32px/1 var(--serif); margin: 0; color: #ffe1a4; }
+    .dilemma p { font: 700 26px/1 var(--serif); margin: 0; }
+    .dilemma div { display: flex; gap: 10px; }
+    .dilemma .choice-heading { align-items: center; gap: 15px; }
+    .dilemma button { padding: 9px 15px; font-size: 23px; }
+    .dilemma button.active { color: #201a14; background: #ffce83; }
+    .dilemma button:disabled { color: #c4af8a; border-style: dashed; }
+    @media (prefers-reduced-motion: reduce) { #lamp-fill { transition: none; } }
+  </style>
+  <script defer src="src/story-schema.js"></script>
+  <script defer src="src/rooms-and-hotspots.js"></script>
+  <script defer src="src/inventory-items.js"></script>
+  <script defer src="src/clue-ledger.js"></script>
+  <script defer src="src/dawn-clock-lamp.js"></script>
+  <script defer src="src/npc-memory.js"></script>
+  <script defer src="src/dilemmas-and-burn.js"></script>
+  <script defer src="src/story-puzzles.js"></script>
+  <script defer src="src/verdict-summary.js"></script>
+  <script defer src="src/scene-renderer.js"></script>
+  <script defer src="src/hud-and-verdict-renderer.js"></script>
+  <script defer src="src/cursor-and-input.js"></script>
+  <script defer src="src/game-engine.js"></script>
+</head>
+<body>
+  <main id="stage" aria-label="Last Beam lighthouse adventure">
+    <header id="watch">
+      <div class="readout">
+        <h1>LAST BEAM</h1>
+        <time id="clock"></time>
+        <div class="gauge">
+          <strong>LAMP <span id="lamp-value"></span></strong>
+          <div class="gauge-track"><div id="lamp-fill"></div></div>
+        </div>
+        <span class="count" id="clue-count"></span>
+        <span class="count" id="dilemma-count"></span>
+        <span class="count" id="recall-count"></span>
+      </div>
+      <p id="subtitle"></p>
+    </header>
+    <section id="scene" aria-labelledby="scene-name">
+      <canvas id="room-art" width="1280" height="500" aria-hidden="true"></canvas>
+      <h2 id="scene-name"></h2>
+      <nav id="rooms" aria-label="Rooms"></nav>
+      <div id="hotspots" aria-label="Hotspots"></div>
+      <button id="mara-tube" type="button" hidden>Speak to Mara</button>
+      <output id="cursor-pill" hidden></output>
+      <output id="clue-pill" hidden></output>
+      <div id="tools" aria-label="Watch tools">
+        <button type="button" id="clues">Clues · C</button>
+        <button type="button" id="wait">Stand watch · W</button>
+        <button type="button" id="sound" aria-label="Toggle sound">Sound · M</button>
+      </div>
+      <section id="clue-book" aria-label="Clue ledger" hidden></section>
+      <section id="verdict" aria-label="Dawn Inquiry Ledger" hidden></section>
+    </section>
+    <footer id="story-band">
+      <section id="speech" aria-label="Dialogue" aria-live="polite">
+        <div id="speech-meta"><strong id="speaker"></strong><span id="memory-pill"></span></div>
+        <p id="speech-line"></p>
+      </section>
+      <section id="inventory" aria-labelledby="inventory-name">
+        <strong id="inventory-name">Inventory</strong>
+        <div id="items"></div>
+      </section>
+      <section class="dilemma" id="dilemma" aria-label="Make a choice" hidden></section>
+    </footer>
+  </main>
+</body>
+</html>

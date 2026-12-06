@@ -1,0 +1,208 @@
+const HUD_STAGE = document.querySelector('#stage');
+const HUD_SCENE = document.querySelector('#scene');
+const HUD_CANVAS = document.querySelector('#room-art');
+const hud = selector => document.querySelector(selector);
+
+function hudButton(label, action, value) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.dataset[action] = value;
+  return button;
+}
+
+function renderWatchReadout(night) {
+  const counts = progressCounts(night);
+  const clock = hud('#clock');
+  clock.textContent = watchClock(night);
+  clock.dateTime = watchClock(night);
+  clock.classList.toggle('dawn', Boolean(night.verdict));
+  if (night.verdict) {
+    const dawn = document.createElement('small');
+    dawn.textContent = 'DAWN';
+    clock.append(dawn);
+  }
+  hud('#lamp-value').textContent = `${night.lamp}%`;
+  hud('#lamp-fill').style.width = `${night.lamp}%`;
+  hud('#clue-count').innerHTML = `CLUES <b>${counts.clues}/6</b>`;
+  hud('#dilemma-count').innerHTML = `DILEMMAS <b>${counts.dilemmas}/4</b>`;
+  hud('#recall-count').innerHTML = `RECALLS <b>${counts.memories}/6</b>`;
+  hud('#subtitle').textContent = STORY_SUBTITLE;
+}
+
+function renderRoomControls(night, hover, capture) {
+  const room = LIGHTHOUSE_ROOMS[night.room];
+  HUD_SCENE.style.setProperty('--accent', room.accent);
+  hud('#scene-name').textContent = room.name;
+  const exits = hud('#rooms');
+  exits.hidden = Boolean(capture || night.verdict);
+  exits.replaceChildren(...ROOM_ORDER.map(id => {
+    const button = hudButton(LIGHTHOUSE_ROOMS[id].name, 'room', id);
+    if (id === night.room) button.setAttribute('aria-current', 'location');
+    return button;
+  }));
+  hud('#tools').hidden = Boolean(capture || night.verdict);
+  hud('#sound').textContent = night.muted ? 'Muted · M' : 'Sound · M';
+  hud('#mara-tube').hidden = Boolean(capture || night.verdict) || night.room === 'lantern';
+  hud('#hotspots').replaceChildren(...room.hotspots.map((hotspot, index) => {
+    const [x, y] = night.verdict ? DAWN_HOTSPOT_LAYOUT[index] : hotspot.at;
+    const button = hudButton(hotspot.label, 'hotspot', String(index));
+    button.className = 'hotspot';
+    button.style.left = `${x}px`;
+    button.style.top = `${y}px`;
+    button.disabled = Boolean(night.verdict);
+    if (hotspot.id === 'chart-box' && !night.openedChart) button.setAttribute('aria-label', 'Locked Chart Box');
+    return button;
+  }));
+  renderCursorAnswer(night, hover);
+}
+
+function renderCursorAnswer(night, hover) {
+  const hotspot = roomHotspots(night)[hover];
+  const landing = night.landing;
+  const text = hotspot ? hotspotPrompt(night, hotspot) : '';
+  const canShow = !night.verdict && !night.panel;
+  const pill = hud('#cursor-pill');
+  const clue = hud('#clue-pill');
+  pill.hidden = !canShow || !text;
+  clue.hidden = !canShow || !landing || Boolean(hotspot);
+  if (text) pill.textContent = text.toUpperCase();
+  if (landing) {
+    clue.replaceChildren(...landing.map(({ count, label }) => {
+      const entry = document.createElement('span');
+      entry.textContent = `+CLUE ${count}/6: ${label}`.toUpperCase().replace('KHZ', 'kHz');
+      return entry;
+    }));
+  }
+  for (const button of hud('#hotspots').children) {
+    const active = Number(button.dataset.hotspot) === hover;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-description', text);
+    else button.removeAttribute('aria-description');
+  }
+}
+
+function renderDialogueAndInventory(night, capture) {
+  const { speaker, body } = night.line;
+  hud('#speaker').textContent = speaker;
+  hud('#speech-line').textContent = `“${body}”`;
+  const recall = hud('#memory-pill');
+  recall.hidden = speaker !== 'Mara';
+  if (!recall.hidden) recall.textContent = maraRecallPill(night);
+  const buttons = carriedItems(night).map((id, index) => {
+    const item = INVENTORY_ITEMS[id];
+    const button = hudButton('', 'item', id);
+    button.className = 'item';
+    button.setAttribute('aria-pressed', String(night.selected === id));
+    button.title = item.use;
+    button.disabled = Boolean(night.verdict);
+    const canvas = document.createElement('canvas');
+    canvas.width = 60;
+    canvas.height = 60;
+    canvas.setAttribute('aria-hidden', 'true');
+    paintEvidenceIcon(canvas, id);
+    const label = document.createElement('span');
+    label.textContent = item.label;
+    const number = document.createElement('kbd');
+    number.textContent = `${index + 1}`;
+    button.append(canvas, label);
+    if (!capture) button.append(number);
+    return button;
+  });
+  if (!buttons.length) {
+    const empty = document.createElement('span');
+    empty.className = 'empty-bag';
+    empty.textContent = 'No items carried';
+    buttons.push(empty);
+  }
+  hud('#items').replaceChildren(...buttons);
+}
+
+function renderClueBook(night) {
+  const book = hud('#clue-book');
+  book.hidden = !night.panel || Boolean(night.verdict);
+  if (book.hidden) return;
+  const heading = document.createElement('h2');
+  heading.textContent = `Clue Ledger · ${night.clues.size}/6`;
+  const close = hudButton('Close', 'command', 'clues');
+  const list = document.createElement('ol');
+  for (const [id, clue] of Object.entries(CLUE_LEDGER)) {
+    const entry = document.createElement('li');
+    const name = document.createElement('b');
+    name.textContent = night.clues.has(id) ? clue.label : 'Undiscovered';
+    entry.append(name);
+    if (night.clues.has(id)) entry.append(clue.note);
+    list.append(entry);
+  }
+  book.replaceChildren(heading, close, list);
+}
+
+function renderDilemmaChoices(night) {
+  const panel = hud('#dilemma');
+  panel.hidden = !night.choice;
+  if (!night.choice) return;
+  const title = document.createElement('div');
+  title.className = 'choice-heading';
+  const heading = document.createElement('h2');
+  heading.textContent = LIGHTHOUSE_DILEMMAS[night.choice.id].title;
+  const recall = document.createElement('span');
+  recall.className = 'choice-recall';
+  recall.textContent = `Mara · ${maraRecallPill(night)}`;
+  title.append(heading, recall);
+  const line = document.createElement('p');
+  line.textContent = night.line.body;
+  const controls = document.createElement('div');
+  for (const [index, option] of night.choice.options.entries()) {
+    let label = option.label;
+    if (option.unavailable) label += option.item ? ' · At furnace' : ' · Need flare';
+    else if (option.item) label += ' · +30% lamp';
+    const button = hudButton(label, 'choice', String(index));
+    button.classList.toggle('active', index === night.choice.focus);
+    button.disabled = Boolean(option.unavailable);
+    controls.append(button);
+  }
+  controls.append(hudButton('Back', 'command', 'cancel'));
+  panel.replaceChildren(title, line, controls);
+}
+
+function renderDawnVerdict(night, capture) {
+  const card = hud('#verdict');
+  card.hidden = !night.verdict;
+  if (!night.verdict) return;
+  const title = document.createElement('h2');
+  title.textContent = 'Dawn Inquiry Ledger';
+  const verdict = document.createElement('p');
+  verdict.id = 'ending';
+  verdict.textContent = DAWN_ENDINGS[night.verdict.ending].label;
+  const tally = document.createElement('dl');
+  tally.className = 'tally';
+  for (const [label, value, qualifier] of inquiryTally(night)) {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    term.textContent = label;
+    const figure = document.createElement('dd');
+    if (qualifier) {
+      const status = document.createElement('small');
+      status.textContent = qualifier.toUpperCase();
+      figure.append(status);
+    }
+    figure.append(value);
+    row.append(term, figure);
+    tally.append(row);
+  }
+  const restart = hudButton('Restart · R', 'command', 'restart');
+  restart.id = 'restart';
+  card.replaceChildren(title, verdict, tally);
+  if (!capture) card.append(restart);
+}
+
+function renderAdventureHud(night, hover, capture) {
+  HUD_STAGE.classList.toggle('shot', Boolean(capture));
+  HUD_STAGE.classList.toggle('result', Boolean(night.verdict));
+  renderWatchReadout(night);
+  renderRoomControls(night, hover, capture);
+  renderDialogueAndInventory(night, capture);
+  renderClueBook(night);
+  renderDilemmaChoices(night);
+  renderDawnVerdict(night, capture);
+}

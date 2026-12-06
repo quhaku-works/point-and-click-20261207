@@ -1,0 +1,6 @@
+[
+  { "file": "1-cover.jpg", "url": "?shot=cover&seed=1" },
+  { "file": "2-explore.jpg", "url": "?shot=explore&seed=1" },
+  { "file": "3-dialogue.jpg", "url": "?shot=dialogue&seed=1" },
+  { "file": "4-result.jpg", "url": "?shot=result&seed=1" }
+]
