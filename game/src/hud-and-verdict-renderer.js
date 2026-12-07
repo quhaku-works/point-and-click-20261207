@@ -140,17 +140,23 @@ function renderClueBook(night) {
   book.replaceChildren(heading, close, list);
 }
 
-function dilemmaConsequence(option) {
+function dilemmaConsequence(night, option) {
   if (option.unavailable) return option.item ? 'At the furnace' : 'Requires a red flare';
-  const gain = (option.gain ?? 0) + (INVENTORY_ITEMS[option.item]?.burn ?? 0);
-  if (gain) return `lamp +${gain}%`;
-  return {
-    kept: 'evidence for the inquiry',
-    radio: 'power the radio to hear Halcyon',
-    fired: 'warn Halcyon off the reef',
-    held: 'keep the flare, send no warning',
-    exposed: 'Mara testifies about the seal',
-  }[option.memory] ?? option.line;
+  const burn = night.inventory.has(option.item) ? INVENTORY_ITEMS[option.item].burn : 0;
+  const gain = (option.gain ?? 0) + burn;
+  const unchanged = night.dilemmas[night.choice.id] === option.memory;
+  const lampAfter = unchanged ? night.lamp : Math.max(0, Math.min(100, night.lamp - LAMP_PER_MOVE + gain));
+  const consequence = {
+    kept: 'LOG ON RECORD',
+    burned: 'LOG TO ASH',
+    lamp: 'RADIO DARK',
+    radio: 'RADIO LIVE',
+    fired: 'FLARE SPENT · HALCYON WARNED',
+    held: 'FLARE KEPT · NO WARNING',
+    exposed: 'SEAL ON RECORD',
+    ash: 'SEAL TO ASH',
+  }[option.memory];
+  return `LAMP ${night.lamp}%→${lampAfter}% · ${consequence}`;
 }
 
 function renderDilemmaChoices(night) {
@@ -160,7 +166,14 @@ function renderDilemmaChoices(night) {
   const heading = document.createElement('h2');
   heading.textContent = LIGHTHOUSE_DILEMMAS[night.choice.id].title;
   const line = document.createElement('p');
-  line.textContent = `Mara: “${night.line.body}”`;
+  const turns = DAWN_TURN - night.turns;
+  const clueIds = new Set(['bearing', 'channel', ...night.clues]);
+  const clues = [...clueIds].filter(id => night.clues.has(id)).slice(0, 2)
+    .map(id => CLUE_LEDGER[id].label.replace(/^(Bearing|Channel) /, ''));
+  const stakes = [`${turns} ${turns === 1 ? 'turn' : 'turns'} to ${watchClock({ turns: DAWN_TURN })} Inquiry`];
+  if (clues.length) stakes.push(`Story clues: ${clues.join(' & ')}`);
+  stakes.push('Mara remembers your choice.');
+  line.textContent = stakes.join(' · ');
   const controls = document.createElement('div');
   controls.className = 'choice-options';
   for (const [index, option] of night.choice.options.entries()) {
@@ -173,7 +186,7 @@ function renderDilemmaChoices(night) {
     label.textContent = option.label;
     const effect = document.createElement('span');
     effect.className = 'choice-effect';
-    effect.textContent = dilemmaConsequence(option);
+    effect.textContent = dilemmaConsequence(night, option);
     button.append(label, effect);
     controls.append(button);
   }

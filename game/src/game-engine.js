@@ -10,14 +10,16 @@ const SCREENSHOT_WATCHES = {
     ['room', 'cellar'], ['item', 'oilcan'], ['use', 'locker'],
     ['item', 'wrench'], ['use', 'valve'], ['choice', 0],
     ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['use', 'chart-box'],
-    ['room', 'lantern'], ['item', 'prism'], ['use', 'lens'],
-    ['item', 'flare'], ['use', 'shutter'], ['choice', 0],
-    ['command', 'wait'], ['command', 'wait'], ['command', 'wait'], ['command', 'wait'], ['use', 'shutter'],
+    ['room', 'lantern'], ['item', 'flare'], ['use', 'shutter'], ['choice', 0],
+    ['command', 'wait'], ['command', 'wait'], ['command', 'wait'], ['use', 'shutter'],
+    ['item', 'prism'], ['use', 'lens', .07],
   ],
   dialogue: [
-    ['room', 'cellar'], ['item', 'oilcan'], ['use', 'locker'], ['item', 'wrench'], ['use', 'valve'],
-    ['choice', 1], ['use', 'furnace'], ['choice', 0], ['room', 'lantern'], ['use', 'shutter'],
-    ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['command', 'mara-tube'], ['command', 'clues'],
+    ['room', 'cellar'], ['item', 'oilcan'], ['use', 'locker'],
+    ['item', 'wrench'], ['use', 'valve'], ['choice', 1],
+    ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['use', 'chart-box'],
+    ['room', 'cellar'], ['item', 'torn-log'], ['use', 'furnace'], ['choice', 1],
+    ['room', 'desk'], ['command', 'mara-tube'], ['hover', 'radio'],
   ],
   result: [
     ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['use', 'chart-box'],
@@ -45,14 +47,14 @@ const frame = {
 function loadScreenshotWatch(name) {
   if (!Object.hasOwn(SCREENSHOT_WATCHES, name)) return;
   replayingWatch = true;
-  for (const [action, value] of SCREENSHOT_WATCHES[name]) {
+  for (const [action, value, walkFraction] of SCREENSHOT_WATCHES[name]) {
     switch (action) {
       case 'room': goToRoom(value); break;
       case 'item': toggleCarriedItem(value); break;
       case 'choice': confirmWatchChoice(value); break;
       case 'focus': changeWatchFocus(value); break;
       case 'command': runWatchCommand(value); break;
-      case 'use': useFocusedHotspot(roomHotspots(night).findIndex(hotspot => hotspot.id === value)); break;
+      case 'use': useFocusedHotspot(roomHotspots(night).findIndex(hotspot => hotspot.id === value), walkFraction); break;
       case 'hover': hoverHotspot(roomHotspots(night).findIndex(hotspot => hotspot.id === value)); break;
     }
   }
@@ -144,7 +146,7 @@ function goToRoom(room) {
   refreshNight();
 }
 
-function useFocusedHotspot(index) {
+function useFocusedHotspot(index, walkFraction) {
   if (night.verdict || frame.capture || night.choice || night.panel) return;
   const hotspot = roomHotspots(night)[index];
   if (!hotspot) return;
@@ -152,7 +154,15 @@ function useFocusedHotspot(index) {
   night.landing = null;
   frame.hover = index;
   if (!replayingWatch) renderCursorAnswer(night, index);
-  walkToHotspot(frame, hotspot, () => finishWatchAction(actAtHotspot(night, hotspot.id)), replayingWatch || reducedMotion.matches);
+  const instant = walkFraction === undefined && (replayingWatch || reducedMotion.matches);
+  walkToHotspot(frame, hotspot, () => finishWatchAction(actAtHotspot(night, hotspot.id)), instant);
+  if (walkFraction !== undefined && frame.walk) {
+    const walk = frame.walk;
+    // Capture the real walking pose before the arrival action uses the item.
+    clearTimeout(walk.timer);
+    animateKeeperWalk(frame, walk.time + walk.duration * walkFraction);
+    frame.walk = null;
+  }
   requestWatchPaint();
 }
 

@@ -4,9 +4,9 @@
   <!-- CONTENT MAP
     Burn evidence to fuel the lighthouse or preserve it for Dawn's Inquiry. Mara remembers the choice.
     3 rooms / 9 hotspots / 6 clues / 4 dilemmas / 6 memories / 12 turns / 4 endings
-    Cover shows both choices for the Torn Log at the furnace.
-    Explore shows Halcyon at the reef during the Lantern Room's peak storm.
-    Dialogue shows Mara's recollection and the open Watch Desk clue ledger.
+    Cover compares lamp levels for keeping or burning the Torn Log at the furnace.
+    Explore shows Silas mid-stride toward the Fresnel Lens with the Brass Prism selected at peak storm.
+    Dialogue shows Mara remembering the burned log while the Watch Desk radio offers 412 kHz.
     Result shows the Dawn Inquiry verdict and evidence burn tally.
   -->
   <meta charset="utf-8">
@@ -77,6 +77,8 @@
       color: #fbeac9; background: #11191e; border: 2px solid #e0c382; box-shadow: 0 3px 0 #0b1119;
       padding: 8px 18px; font-size: 28px; font-weight: 700; line-height: 32px;
     }
+    #cursor-pill { font-size: 30px; }
+    .shot #cursor-pill { left: calc(50% + 40px); bottom: 11px; }
     #cursor-pill::before { content: '↳'; margin-right: 9px; color: #ffc974; }
     #clue-pill { display: flex; background: #a8f0df; color: #102b2d; border-color: #d1ffee; }
     #clue-pill span + span { margin-left: 15px; padding-left: 15px; border-left: 1px solid #39706b; }
@@ -161,7 +163,7 @@
       text-align: left; background: #242724; border-color: #b39a6d;
     }
     .choice-label { font: 700 28px/1.04 var(--serif); text-transform: uppercase; }
-    .choice-effect { color: #ead3a9; font: 700 20px/1.1 var(--sans); }
+    .choice-effect { color: #ead3a9; font: 700 19px/1.1 var(--sans); white-space: nowrap; }
     .dilemma .choice-card.active {
       color: #28150e; background: linear-gradient(105deg, #ffdf99, #f78945);
       border-color: #ffe3a0; box-shadow: 0 0 16px #f97b46a8, inset 0 0 0 2px #a74e31;
