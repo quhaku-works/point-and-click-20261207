@@ -103,7 +103,7 @@ function paintRoomBackdrop(ctx, room, seed, dawn, beam) {
 
   function seaWindow() {
     box(0, 0, W, 340, dawn ? '#342a25' : '#15242c');
-    const sky = dawn ? ['#573d42', '#af694d', '#f6b26d', '#f8d7a5'] : ['#101c32', '#233b50', '#385968', '#768383'];
+    const sky = dawn ? ['#573d42', '#af694d', '#f6b26d', '#f8d7a5'] : ['#0a1324', '#16283a', '#263e4d', '#546468'];
     box(0, 0, W, 260, gradient(0, 0, 0, 253, sky));
     for (let i = 0; i < 410; i++) {
       const y = random() * 242;
@@ -162,9 +162,9 @@ function paintRoomBackdrop(ctx, room, seed, dawn, beam) {
       ctx.save();
       ctx.globalAlpha = beam;
       ctx.globalCompositeOperation = 'screen';
-      poly([640, 102, 1280, 40, 1280, 316, 640, 244], gradient(650, 105, 1240, 327, ['#faca616e', '#f8bf5c46', '#ffc56404']));
-      poly([629, 145, 1280, 100, 1280, 263, 629, 205], gradient(634, 154, 1280, 246, ['#fff2ab87', '#ffd67b51', '#edba4f12']));
-      poly([640, 164, 1280, 153, 1280, 209, 640, 192], gradient(640, 164, 1280, 209, ['#fff6c1c7', '#ffdc8959', '#ffdd6c18']));
+      poly([640, 102, 1280, 40, 1280, 316, 640, 244], gradient(650, 105, 1240, 327, dawn ? ['#faca616e', '#f8bf5c46', '#ffc56404'] : ['#faca618c', '#f8bf5c5e', '#ffc56414']));
+      poly([629, 145, 1280, 100, 1280, 263, 629, 205], gradient(634, 154, 1280, 246, dawn ? ['#fff2ab87', '#ffd67b51', '#edba4f12'] : ['#fff2abb8', '#ffd67b7d', '#edba4f2e']));
+      poly([640, 164, 1280, 153, 1280, 209, 640, 192], gradient(640, 164, 1280, 209, dawn ? ['#fff6c1c7', '#ffdc8959', '#ffdd6c18'] : ['#fff8d2eb', '#ffe0929c', '#ffdd6c42']));
       poly([615, 164, 0, 189, 0, 245, 615, 185], gradient(0, 206, 615, 173, ['#eeaa3202', '#f7d48a28', '#fff2b564']));
       for (let i = 0; i < 95; i++) {
         const x = 675 + random() * 605;
@@ -424,7 +424,7 @@ function paintKeeper(ctx, x, baseline, scale, stride, rim) {
     coat: ctx.createLinearGradient(-45, -146, 53, -85),
     hat: ctx.createLinearGradient(-31, -211, 46, -166),
   };
-  colors.coat.addColorStop(0, '#4d5650'); colors.coat.addColorStop(.44, '#18262b'); colors.coat.addColorStop(1, '#090f17');
+  colors.coat.addColorStop(0, '#5e6b64'); colors.coat.addColorStop(.40, '#16232a'); colors.coat.addColorStop(1, '#070c12');
   colors.hat.addColorStop(0, '#f9d785'); colors.hat.addColorStop(.5, '#c98a41'); colors.hat.addColorStop(1, '#764230');
 
   function shape(points, color, edge, weight = 2) {
@@ -447,9 +447,9 @@ function paintKeeper(ctx, x, baseline, scale, stride, rim) {
   shape([6 - stride, -24, 23 - stride, -25, 30 - stride, -15, 43 - stride, -12, 43 - stride, -5, 11 - stride, -5], '#111920', '#070e14');
   seam([-44 + stride, -6, -25 + stride, -7], '#6b6956', 1);
   seam([13 - stride, -6, 40 - stride, -7], '#6b6956', 1);
-  shape([-16, -157, -49, -144, -60, -124, -57, -80, -46, -42, 7, -43, 42, -51, 48, -91, 51, -126, 33, -147, 19, -158], colors.coat, '#0c1720', 4);
-  shape([-15, -150, -35, -139, -37, -109, -23, -111, -8, -137], '#303b3c', '#58625a');
-  shape([15, -153, 35, -143, 26, -113, 11, -127, -2, -119], '#53615a', '#273538');
+  shape([-16, -157, -49, -144, -60, -124, -57, -80, -46, -42, 7, -43, 42, -51, 48, -91, 51, -126, 33, -147, 19, -158], colors.coat, '#060b10', 4.5);
+  shape([-15, -150, -35, -139, -37, -109, -23, -111, -8, -137], '#3d4c4e', '#58625a');
+  shape([15, -153, 35, -143, 26, -113, 11, -127, -2, -119], '#687870', '#273538');
   shape([-43, -140, -57, -127, -61, -98, -55, -82, -44, -77, -35, -85, -41, -113], '#283639', '#4c564f');
   shape([34, -141, 49, -127, 52, -108, 59, -84, 45, -75, 34, -89, 30, -113], '#202d31', '#4e5350');
   shape([44, -81, 56, -83, 60, -74, 55, -66, 49, -65, 43, -74], '#9f7359', '#2f2623');
@@ -458,7 +458,7 @@ function paintKeeper(ctx, x, baseline, scale, stride, rim) {
   seam([9, -126, 14, -101, 12, -68, 18, -48], '#8b806439');
   seam([19, -92, 34, -96, 38, -84, 23, -77], '#66706a');
   seam([-22, -88, -9, -87, -12, -73, -26, -74], '#6b7163');
-  seam([-47, -143, -52, -130, -55, -109], rim, 2);
+  seam([-18, -155, -49, -144, -59, -124, -57, -82, -46, -45], rim, 4);
   for (let i = 0; i < 4; i++) {
     ctx.fillStyle = i % 2 ? '#ad8a5c' : '#747358'; ctx.fillRect(6, -111 + i * 14, 3, 4);
   }
@@ -468,7 +468,7 @@ function paintKeeper(ctx, x, baseline, scale, stride, rim) {
   seam([17, -169, 25, -170], '#332e29');
   ctx.fillStyle = '#26292a'; ctx.fillRect(23, -168, 3, 2);
   shape([-53, -170, -48, -177, -31, -182, -25, -204, -14, -216, 10, -218, 28, -208, 36, -183, 57, -178, 60, -172, 41, -166, 12, -168, -21, -166, -45, -161], colors.hat, '#2d2525', 3);
-  seam([-50, -173, -28, -177, -5, -180, 21, -181, 43, -177, 56, -173], '#ffe2a2', 2.5);
+  seam([-50, -173, -28, -177, -5, -180, 21, -181, 43, -177, 56, -173], '#ffeaad', 3.5);
   seam([-29, -182, -23, -198, -14, -209, 6, -211, 17, -205], '#ffdd90', 2);
   seam([2, -212, 9, -201, 9, -188], '#9b5b36', 2);
   ctx.restore();
@@ -485,12 +485,12 @@ function paintApprentice(ctx, x, baseline, scale, rim) {
     ctx.strokeStyle = edge; ctx.lineWidth = weight; ctx.stroke();
   }
   const wool = ctx.createLinearGradient(-51, -120, 58, -85);
-  wool.addColorStop(0, '#274448'); wool.addColorStop(.36, '#476768'); wool.addColorStop(1, '#162c36');
+  wool.addColorStop(0, '#426a70'); wool.addColorStop(.36, '#6b9495'); wool.addColorStop(1, '#25404b');
   const hood = ctx.createLinearGradient(-35, -175, 37, -127);
-  hood.addColorStop(0, '#587d79'); hood.addColorStop(.46, '#2c5257'); hood.addColorStop(1, '#17282e');
+  hood.addColorStop(0, '#6e9b95'); hood.addColorStop(.46, '#3a6a70'); hood.addColorStop(1, '#1d343c');
   ctx.beginPath(); ctx.ellipse(2, 0, 52, 8, 0, 0, Math.PI * 2); ctx.fillStyle = '#0f1920bc'; ctx.fill();
   cloak([-23, -29, 21, -28, 30, -8, 33, -4, 9, -4, 2, -17, -10, -5, -30, -5], '#17232a', '#0c171e');
-  cloak([-18, -147, -42, -131, -53, -107, -54, -62, -65, -19, -41, -17, -16, -21, 20, -16, 57, -22, 42, -65, 39, -116, 23, -143], wool, '#101f28', 4);
+  cloak([-18, -147, -42, -131, -53, -107, -54, -62, -65, -19, -41, -17, -16, -21, 20, -16, 57, -22, 42, -65, 39, -116, 23, -143], wool, '#09131a', 4.5);
   cloak([-40, -125, -48, -100, -49, -62, -61, -22, -38, -26, -23, -66, -23, -106], '#29454a', '#4c6563');
   cloak([13, -118, 34, -124, 43, -84, 43, -63, 53, -24, 30, -22, 20, -69], '#233a42', '#52706c');
   cloak([-14, -137, 29, -137, 33, -111, 10, -90, -26, -112], '#273b40', '#678781');
@@ -508,7 +508,9 @@ function paintApprentice(ctx, x, baseline, scale, rim) {
   ctx.beginPath(); ctx.ellipse(19, -154, 6, 8, .2, 0, Math.PI * 2); ctx.fillStyle = '#b6ffee'; ctx.fill();
   ctx.beginPath(); ctx.moveTo(15, -140); ctx.quadraticCurveTo(15, -131, -9, -140); ctx.strokeStyle = '#b2a478'; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-39, -144); ctx.lineTo(-39, -158); ctx.lineTo(-23, -187); ctx.lineTo(3, -198);
-  ctx.strokeStyle = rim; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = rim; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-19, -145); ctx.lineTo(-42, -131); ctx.lineTo(-53, -107); ctx.lineTo(-54, -62); ctx.lineTo(-64, -22);
+  ctx.strokeStyle = rim; ctx.lineWidth = 3.5; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(22, -132); ctx.lineTo(27, -116); ctx.lineTo(13, -103); ctx.lineTo(13, -76); ctx.lineTo(27, -41);
   ctx.strokeStyle = '#bad0a962'; ctx.lineWidth = 2; ctx.stroke();
   cloak([-14, -96, 0, -101, 9, -91, 0, -82, -13, -86], '#a88558', '#4a422f');
@@ -578,7 +580,7 @@ function renderPaintedScene(canvas, night, frame) {
   const ctx = canvas.getContext('2d');
   const dawn = Boolean(night.verdict);
   const room = LIGHTHOUSE_ROOMS[night.room];
-  const beam = night.room !== 'lantern' || beamIsDark(night) ? 0 : night.fixedPrism ? 1 : .34;
+  const beam = night.room !== 'lantern' || beamIsDark(night) ? 0 : night.fixedPrism ? 1 : .68;
   const key = `${night.room}:${frame.seed}:${dawn}:${beam}`;
   if (!PAINTED_ROOM_CACHE.has(key)) {
     const backdrop = document.createElement('canvas');
@@ -604,7 +606,7 @@ function renderPaintedScene(canvas, night, frame) {
     ctx.stroke();
   }
 
-  const rim = night.room === 'cellar' ? '#d89a6a' : dawn ? '#e4b87a' : '#a8bbb0';
+  const rim = night.room === 'cellar' ? '#f0ad6e' : dawn ? '#f2c882' : night.room === 'desk' ? '#c4f2e8' : '#ffe49e';
   const maraX = dawn ? 576 : room.mara;
   const keeperX = dawn ? 206 : frame.keeperX;
   paintApprentice(ctx, maraX, 434, dawn ? .88 : 1.05, rim);
