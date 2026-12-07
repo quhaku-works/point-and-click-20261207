@@ -1,10 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- CONTENT MAP
+    Burn evidence to fuel the lighthouse or preserve it for Dawn's Inquiry. Mara remembers the choice.
+    3 rooms / 9 hotspots / 6 clues / 4 dilemmas / 6 memories / 12 turns / 4 endings
+    Cover shows both choices for the Torn Log at the furnace.
+    Explore shows Halcyon at the reef during the Lantern Room's peak storm.
+    Dialogue shows Mara's recollection and the open Watch Desk clue ledger.
+    Result shows the Dawn Inquiry verdict and evidence burn tally.
+  -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121719">
-  <title>Last Beam · A lighthouse mystery</title>
+  <title>LAST BEAM — Burn the Evidence or Face the Inquiry</title>
   <style>
     :root {
       color-scheme: dark;
@@ -75,26 +83,30 @@
     #tools { position: absolute; bottom: 15px; right: 25px; display: flex; gap: 6px; }
     #tools button { padding: 7px 12px; font-size: 16px; }
     #mara-tube { position: absolute; right: 27px; top: 79px; border: 1px solid #6db4af; padding: 6px 10px; color: #bef9ea; background: #122125; font-size: 18px; }
-    #clue-book, #verdict {
+    #verdict {
       position: absolute; z-index: 3; top: 16px; right: 22px; width: 568px; bottom: 16px;
       color: #402b1d; background: #efd5a2;
       background-image: repeating-linear-gradient(99deg, #54271708 0 1px, transparent 1px 4px), linear-gradient(155deg, #f8e9c2, #d9ab73);
       border: 1px solid #674530; outline: 1px solid #f8daa1; outline-offset: -6px;
       box-shadow: 0 9px 28px #1f12139c; padding: 20px 26px;
     }
-    #clue-book { left: 293px; right: auto; width: 695px; }
-    #clue-book h2, #verdict h2 { margin: 0; font: 700 36px/1 var(--serif); }
-    #clue-book ol { padding-left: 31px; margin: 12px 0 0; font-size: 17px; }
-    #clue-book li { padding: 5px 0; border-top: 1px solid #6d453047; }
-    #clue-book b { font-size: 22px; display: block; }
-    #clue-book button { position: absolute; top: 18px; right: 22px; background: transparent; color: #4d3023; border: 1px solid currentColor; padding: 5px 9px; font-size: 17px; }
-    #verdict h2 { text-transform: uppercase; letter-spacing: -.035em; }
+    #verdict h2 {
+      width: fit-content; margin: 0; padding: 3px 9px;
+      border: 3px double #8c351e; color: #772f20;
+      font: 700 36px/1 var(--serif); text-transform: uppercase; letter-spacing: -.035em;
+    }
     #ending { margin: 11px 0 12px; font: 700 28px/1.08 var(--serif); color: #8c351e; text-transform: uppercase; }
     .tally { margin: 0; }
     .tally div { display: flex; justify-content: space-between; align-items: center; height: 45px; border-top: 1px solid #73523c68; }
     .tally dt { font-size: 24px; font-weight: 700; text-transform: uppercase; }
     .tally dd { margin: 0; font: 700 28px var(--serif); }
     .tally small { font: 700 18px var(--sans); margin-right: 6px; color: #693820; }
+    .tally .evidence-stamp {
+      display: inline-block; margin-right: 11px; padding: 1px 5px;
+      border: 3px double currentColor; color: #386051; transform: rotate(-4deg);
+      font: 800 16px/1 var(--sans); letter-spacing: .06em;
+    }
+    .tally .evidence-stamp.burned { color: #8c351e; }
     #restart { margin-top: 12px; padding: 7px 13px; font-size: 19px; }
     #story-band {
       height: 206px; position: relative; border-top: 2px solid #a28b62;
@@ -103,7 +115,7 @@
     #speech { height: 105px; padding: 9px 33px 8px; }
     #speech-meta { display: flex; gap: 14px; align-items: center; height: 40px; }
     #speaker { color: #ffe0a1; font-weight: 800; font-size: 27px; text-transform: uppercase; }
-    #memory-pill, .choice-recall { color: #132e2d; background: #a8e8d7; padding: 4px 13px; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase; }
+    #memory-pill { color: #132e2d; background: #a8e8d7; padding: 4px 13px; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase; }
     #speech-line { margin: 4px 0 0; color: #fff1ce; font: 700 33px/1.1 var(--serif); }
     #inventory { height: 100px; border-top: 1px solid #ad8d587d; display: flex; gap: 11px; padding: 12px 31px; align-items: stretch; }
     #inventory-name { align-self: center; width: 133px; flex-shrink: 0; font-size: 23px; font-weight: 800; text-transform: uppercase; color: #f4cc88; letter-spacing: -.06em; }
@@ -121,14 +133,55 @@
     #items:has(> .item:nth-child(5)) .item span { font-size: 22px; line-height: 1.05; }
     .item kbd { position: absolute; right: 4px; top: 2px; color: #c5b18b; font: 12px var(--sans); }
     .empty-bag { align-self: center; font-size: 23px; }
-    .dilemma { position: absolute; z-index: 4; inset: 0; display: grid; align-content: center; gap: 13px; padding: 22px 34px; background: linear-gradient(155deg, #30291f, #151d20 80%); }
-    .dilemma h2 { font: 700 32px/1 var(--serif); margin: 0; color: #ffe1a4; }
-    .dilemma p { font: 700 26px/1 var(--serif); margin: 0; }
-    .dilemma div { display: flex; gap: 10px; }
-    .dilemma .choice-heading { align-items: center; gap: 15px; }
-    .dilemma button { padding: 9px 15px; font-size: 23px; }
-    .dilemma button.active { color: #201a14; background: #ffce83; }
-    .dilemma button:disabled { color: #c4af8a; border-style: dashed; }
+    .scene-band {
+      position: absolute; z-index: 3; inset: auto 24px 14px;
+      border: 1px solid #a1835b; padding: 10px 16px 12px;
+      box-shadow: 0 6px 20px #080b10b0;
+    }
+    .scene-band h2 { margin: 0; font: 700 32px/1 var(--serif); }
+    .scene-band .close-panel {
+      position: absolute; top: 12px; right: 16px; padding: 4px 11px;
+      border: 1px solid currentColor; background: transparent;
+      font-size: 17px;
+    }
+    #scene:has(.scene-band:not([hidden])) #tools { top: 116px; bottom: auto; }
+    .dilemma {
+      color: #fff0ce; background: linear-gradient(100deg, #1e221ff2, #321c17f5);
+      border-top: 3px solid transparent;
+    }
+    .dilemma::before {
+      content: ''; position: absolute; inset: -3px -1px auto; height: 3px;
+      background: linear-gradient(90deg, #ac5537, #ffae50 62%, #fff0ae);
+    }
+    .dilemma h2 { color: #ffe1a4; text-transform: uppercase; }
+    .dilemma p { margin: 4px 0 8px; font: 700 20px/1.16 var(--serif); }
+    .choice-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .dilemma .choice-card {
+      display: grid; gap: 2px; justify-items: start; padding: 6px 16px 7px;
+      text-align: left; background: #242724; border-color: #b39a6d;
+    }
+    .choice-label { font: 700 28px/1.04 var(--serif); text-transform: uppercase; }
+    .choice-effect { color: #ead3a9; font: 700 20px/1.1 var(--sans); }
+    .dilemma .choice-card.active {
+      color: #28150e; background: linear-gradient(105deg, #ffdf99, #f78945);
+      border-color: #ffe3a0; box-shadow: 0 0 16px #f97b46a8, inset 0 0 0 2px #a74e31;
+    }
+    .choice-card.active .choice-effect { color: #442217; }
+    .dilemma .choice-card:disabled { color: #c4af8a; border-style: dashed; }
+    #clue-book {
+      color: #3d2b20;
+      background: repeating-linear-gradient(99deg, #54271708 0 1px, transparent 1px 4px), linear-gradient(115deg, #f8eacaf7, #d8ad79f5);
+    }
+    #clue-book ol {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px;
+      padding: 0; margin: 6px 0 0; list-style: none;
+    }
+    #clue-book li {
+      display: grid; grid-template-columns: 195px 1fr; align-items: center; gap: 9px;
+      min-height: 34px; padding: 3px 0; border-top: 1px solid #6d45306b; font-size: 16px;
+    }
+    #clue-book b { font: 700 20px/1 var(--serif); }
+    #clue-book .undiscovered { color: #684e3b; font-style: italic; }
     @media (prefers-reduced-motion: reduce) { #lamp-fill { transition: none; } }
   </style>
   <script defer src="src/story-schema.js"></script>
@@ -174,7 +227,8 @@
         <button type="button" id="wait">Stand watch · W</button>
         <button type="button" id="sound" aria-label="Toggle sound">Sound · M</button>
       </div>
-      <section id="clue-book" aria-label="Clue ledger" hidden></section>
+      <section class="scene-band" id="clue-book" aria-label="Clue ledger" hidden></section>
+      <section class="scene-band dilemma" id="dilemma" aria-label="Make a choice" hidden></section>
       <section id="verdict" aria-label="Dawn Inquiry Ledger" hidden></section>
     </section>
     <footer id="story-band">
@@ -186,7 +240,6 @@
         <strong id="inventory-name">Inventory</strong>
         <div id="items"></div>
       </section>
-      <section class="dilemma" id="dilemma" aria-label="Make a choice" hidden></section>
     </footer>
   </main>
 </body>

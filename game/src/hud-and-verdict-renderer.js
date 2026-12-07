@@ -45,7 +45,7 @@ function renderRoomControls(night, hover, capture) {
   hud('#sound').textContent = night.muted ? 'Muted · M' : 'Sound · M';
   hud('#mara-tube').hidden = Boolean(capture || night.verdict) || night.room === 'lantern';
   hud('#hotspots').replaceChildren(...room.hotspots.map((hotspot, index) => {
-    const [x, y] = night.verdict ? DAWN_HOTSPOT_LAYOUT[index] : hotspot.at;
+    const [x, y] = night.verdict ? DAWN_HOTSPOT_LAYOUT[index] : paintedHotspotPosition(night, hotspot);
     const button = hudButton(hotspot.label, 'hotspot', String(index));
     button.className = 'hotspot';
     button.style.left = `${x}px`;
@@ -61,7 +61,7 @@ function renderCursorAnswer(night, hover) {
   const hotspot = roomHotspots(night)[hover];
   const landing = night.landing;
   const text = hotspot ? hotspotPrompt(night, hotspot) : '';
-  const canShow = !night.verdict && !night.panel;
+  const canShow = !night.verdict && !sceneBandOpen(night);
   const pill = hud('#cursor-pill');
   const clue = hud('#clue-pill');
   pill.hidden = !canShow || !text;
@@ -125,44 +125,61 @@ function renderClueBook(night) {
   const heading = document.createElement('h2');
   heading.textContent = `Clue Ledger · ${night.clues.size}/6`;
   const close = hudButton('Close', 'command', 'clues');
+  close.className = 'close-panel';
   const list = document.createElement('ol');
   for (const [id, clue] of Object.entries(CLUE_LEDGER)) {
     const entry = document.createElement('li');
     const name = document.createElement('b');
-    name.textContent = night.clues.has(id) ? clue.label : 'Undiscovered';
+    const discovered = night.clues.has(id);
+    name.textContent = discovered ? clue.label : 'Undiscovered';
     entry.append(name);
-    if (night.clues.has(id)) entry.append(clue.note);
+    if (discovered) entry.append(clue.note);
+    else entry.className = 'undiscovered';
     list.append(entry);
   }
   book.replaceChildren(heading, close, list);
+}
+
+function dilemmaConsequence(option) {
+  if (option.unavailable) return option.item ? 'At the furnace' : 'Requires a red flare';
+  const gain = (option.gain ?? 0) + (INVENTORY_ITEMS[option.item]?.burn ?? 0);
+  if (gain) return `lamp +${gain}%`;
+  return {
+    kept: 'evidence for the inquiry',
+    radio: 'power the radio to hear Halcyon',
+    fired: 'warn Halcyon off the reef',
+    held: 'keep the flare, send no warning',
+    exposed: 'Mara testifies about the seal',
+  }[option.memory] ?? option.line;
 }
 
 function renderDilemmaChoices(night) {
   const panel = hud('#dilemma');
   panel.hidden = !night.choice;
   if (!night.choice) return;
-  const title = document.createElement('div');
-  title.className = 'choice-heading';
   const heading = document.createElement('h2');
   heading.textContent = LIGHTHOUSE_DILEMMAS[night.choice.id].title;
-  const recall = document.createElement('span');
-  recall.className = 'choice-recall';
-  recall.textContent = `Mara · ${maraRecallPill(night)}`;
-  title.append(heading, recall);
   const line = document.createElement('p');
-  line.textContent = night.line.body;
+  line.textContent = `Mara: “${night.line.body}”`;
   const controls = document.createElement('div');
+  controls.className = 'choice-options';
   for (const [index, option] of night.choice.options.entries()) {
-    let label = option.label;
-    if (option.unavailable) label += option.item ? ' · At furnace' : ' · Need flare';
-    else if (option.item) label += ' · +30% lamp';
-    const button = hudButton(label, 'choice', String(index));
+    const button = hudButton('', 'choice', String(index));
+    button.className = 'choice-card';
     button.classList.toggle('active', index === night.choice.focus);
     button.disabled = Boolean(option.unavailable);
+    const label = document.createElement('span');
+    label.className = 'choice-label';
+    label.textContent = option.label;
+    const effect = document.createElement('span');
+    effect.className = 'choice-effect';
+    effect.textContent = dilemmaConsequence(option);
+    button.append(label, effect);
     controls.append(button);
   }
-  controls.append(hudButton('Back', 'command', 'cancel'));
-  panel.replaceChildren(title, line, controls);
+  const back = hudButton('Back', 'command', 'cancel');
+  back.className = 'close-panel';
+  panel.replaceChildren(heading, line, controls, back);
 }
 
 function renderDawnVerdict(night, capture) {
@@ -185,6 +202,13 @@ function renderDawnVerdict(night, capture) {
       const status = document.createElement('small');
       status.textContent = qualifier.toUpperCase();
       figure.append(status);
+    }
+    if (label === 'Evidence burned') {
+      const stamp = document.createElement('small');
+      stamp.className = 'evidence-stamp';
+      stamp.classList.toggle('burned', night.burned.size > 0);
+      stamp.textContent = night.burned.size ? 'BURNED' : 'KEPT';
+      figure.append(stamp);
     }
     figure.append(value);
     row.append(term, figure);

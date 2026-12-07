@@ -1,3 +1,11 @@
+/* CONTENT MAP
+ * Burn evidence to fuel the lighthouse or preserve it for Dawn's Inquiry. Mara remembers the choice.
+ * 3 rooms / 9 hotspots / 6 clues / 4 dilemmas / 6 memories / 12 turns / 4 endings
+ * Cover shows both choices for the Torn Log at the furnace.
+ * Explore shows Halcyon at the reef during the Lantern Room's peak storm.
+ * Dialogue shows Mara's recollection and the open Watch Desk clue ledger.
+ * Result shows the Dawn Inquiry verdict and evidence burn tally.
+ */
 const CLUE_LEDGER = {
   latch: { label: 'Salt-Seized Latch', note: 'Salt welded the locker shut. Oil will lift it.' },
   bearing: { label: 'Bearing REEF-4', note: 'The torn page completes the chart box bearing.' },

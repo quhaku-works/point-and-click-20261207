@@ -1,20 +1,23 @@
 const SCREENSHOT_WATCHES = {
   cover: [
-    ['room', 'cellar'], ['use', 'locker'], ['item', 'oilcan'], ['use', 'locker'],
-    ['item', 'wrench'], ['use', 'valve'], ['choice', 0], ['use', 'furnace'], ['choice', 0],
-    ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['use', 'chart-box'], ['command', 'wait'],
-    ['room', 'lantern'], ['command', 'mara-tube'], ['command', 'mara-tube'], ['item', 'prism'], ['hover', 'lens'],
+    ['room', 'cellar'], ['item', 'oilcan'], ['use', 'locker'],
+    ['item', 'wrench'], ['use', 'valve'], ['choice', 1],
+    ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['use', 'chart-box'],
+    ['command', 'wait'], ['command', 'wait'], ['room', 'cellar'],
+    ['item', 'torn-log'], ['use', 'furnace'], ['focus', 1],
   ],
   explore: [
-    ['room', 'cellar'], ['use', 'locker'], ['item', 'oilcan'], ['use', 'locker'],
-    ['item', 'wrench'], ['use', 'valve'], ['choice', 1], ['room', 'lantern'], ['use', 'shutter'],
-    ['room', 'cellar'], ['command', 'wait'], ['command', 'wait'], ['command', 'mara-tube'],
-    ['item', 'torn-log'], ['hover', 'furnace'],
+    ['room', 'cellar'], ['item', 'oilcan'], ['use', 'locker'],
+    ['item', 'wrench'], ['use', 'valve'], ['choice', 0],
+    ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['use', 'chart-box'],
+    ['room', 'lantern'], ['item', 'prism'], ['use', 'lens'],
+    ['item', 'flare'], ['use', 'shutter'], ['choice', 0],
+    ['command', 'wait'], ['command', 'wait'], ['command', 'wait'], ['command', 'wait'], ['use', 'shutter'],
   ],
   dialogue: [
     ['room', 'cellar'], ['item', 'oilcan'], ['use', 'locker'], ['item', 'wrench'], ['use', 'valve'],
     ['choice', 1], ['use', 'furnace'], ['choice', 0], ['room', 'lantern'], ['use', 'shutter'],
-    ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'],
+    ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['command', 'mara-tube'], ['command', 'clues'],
   ],
   result: [
     ['room', 'desk'], ['item', 'torn-log'], ['use', 'captains-log'], ['use', 'chart-box'],
@@ -47,6 +50,7 @@ function loadScreenshotWatch(name) {
       case 'room': goToRoom(value); break;
       case 'item': toggleCarriedItem(value); break;
       case 'choice': confirmWatchChoice(value); break;
+      case 'focus': changeWatchFocus(value); break;
       case 'command': runWatchCommand(value); break;
       case 'use': useFocusedHotspot(roomHotspots(night).findIndex(hotspot => hotspot.id === value)); break;
       case 'hover': hoverHotspot(roomHotspots(night).findIndex(hotspot => hotspot.id === value)); break;
@@ -89,7 +93,7 @@ function paintWatchFrame(timestamp) {
   frame.time = timestamp;
   animateKeeperWalk(frame, timestamp);
   renderPaintedScene(HUD_CANVAS, night, frame);
-  if (frame.walk || (!frame.capture && frame.motion && !night.verdict && night.room === 'lantern')) requestWatchPaint();
+  if (frame.walk || (!frame.capture && frame.motion && !night.verdict && night.room !== 'desk')) requestWatchPaint();
 }
 
 function requestWatchPaint() {
@@ -213,7 +217,7 @@ function changeWatchFocus(direction) {
   if (night.choice) {
     const next = 1 - night.choice.focus;
     if (!night.choice.options[next].unavailable) night.choice.focus = next;
-    renderDilemmaChoices(night);
+    if (!replayingWatch) renderDilemmaChoices(night);
     return;
   }
   const count = roomHotspots(night).length;

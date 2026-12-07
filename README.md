@@ -4,9 +4,11 @@
 [![make.fun · best-point-and-click-game-20261206-2000](https://make.fun/badge/best-point-and-click-game-20261206-2000/quhaku-works/point-and-click-20261207/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
 [![make.fun · best-point-and-click-game-20261206-2000](https://make.fun/badge/best-point-and-click-game-20261206-2000/quhaku-works/point-and-click-20261207/reward.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
 
-Use evidence to solve the reef mystery or burn it to keep the lamp alive—Apprentice Mara remembers every choice at Dawn's Inquiry.
+Burn the evidence to keep the lighthouse lit or save it for Dawn's Inquiry. As Halcyon approaches the reef, apprentice Mara watches what you keep and what you put in the fire.
 
-Explore 3 rooms and 9 hotspots, find 6 clues, face 4 dilemmas, and give Mara 6 memories before dawn. Every meaningful action advances the clock by ten minutes. Look and talk freely while you decide where to spend the time.
+| Rooms | Hotspots | Clues | Dilemmas | Memories | Turns | Endings |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 9 | 6 | 4 | 6 | 12 | 4 |
 
 ## Run it
 
